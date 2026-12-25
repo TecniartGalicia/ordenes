@@ -1,0 +1,20 @@
+Órdenes
+Copyright 2026 los autores de Órdenes
+
+Este producto se distribuye bajo la licencia Apache, versión 2.0 (ver LICENSE).
+
+Usa o se apoya en:
+- LiteRT-LM (Google), Apache 2.0.
+- sherpa-onnx y onnxruntime (k2-fsa, Microsoft), Apache 2.0 / MIT.
+- CAM++ de 3D-Speaker (modelo de huella de voz), Apache 2.0, entrenado con VoxCeleb (CC BY 4.0).
+- AndroidX, Kotlin y Jetpack Compose, Apache 2.0.
+
+El vocabulario de app/app/src/main/assets/reflejo.json sale de los datos de entrenamiento:
+MASSIVE (Amazon), PRESTO (Google) y Mobile Actions (Google), los tres CC BY 4.0.
+
+Ideas tomadas de otros proyectos, sin copiar su código: codai-phone, Mika y artemis-ondevice
+(Apache 2.0) y OpenPhoneUse (MIT).
+
+Los modelos no forman parte de este repositorio de código y tienen sus propias condiciones:
+ver docs/MODELOS.md. En particular, el modelo de órdenes es un derivado de FunctionGemma:
+"Gemma is provided under and subject to the Gemma Terms of Use found at gemma.ai/resources/terms".

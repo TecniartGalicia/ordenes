@@ -1,0 +1,24 @@
+# Modelos y descargas: se bajan con herramientas/descargas.sh, nunca van al repositorio
+*.litertlm
+*.safetensors
+*.gguf
+*.bin
+*.task
+*.onnx
+*.aar
+
+# Compilación
+app/.gradle/
+app/.kotlin/
+app/build/
+app/app/build/
+app/local.properties
+*.apk
+*.aab
+.idea/
+*.iml
+
+# Firma: ninguna clave ni contraseña va al repositorio
+*.jks
+*.keystore
+keystore.properties
