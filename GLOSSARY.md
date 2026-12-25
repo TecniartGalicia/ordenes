@@ -29,6 +29,9 @@ Las palabras del proyecto, tal como se usan en el código y en los documentos.
 | **Atajo** | Una frase fija que se resuelve sin modelo: «apaga el internet», «¿qué versión de Android tengo?». | `nucleo/Atajos`; pasa por Guardia como todo. |
 | **Lectura larga** | Juntar el texto de lo que hay delante (bajando si hace falta) y contestar sobre él, sin tocar nada. | `nucleo/LecturaLarga`; «resume esto», «¿qué ves?». |
 | **Seguimiento** | Seguir escuchando unos segundos tras contestar, sin repetir el gesto. | `nucleo/Seguimiento`; se apaga en «La burbuja». |
+| **Fallo apuntado** | Una orden que salió mal: lo dicho, lo que hizo la app y lo que se quería. Se apunta al pulsar «No era esto» o al corregir de palabra. | `nucleo/Fallo`; parte de la memoria. Nunca de una app reservada. |
+| **Paquete de mejora** | Los fallos apuntados, sin nombres ni números, en un texto que el dueño revisa y comparte él con la app que quiera. | `nucleo/Paquete`. La app no lo envía. |
+| **Llave de pruebas** | La propiedad del sistema que abre las puertas de prueba; solo se pone por cable y se borra al reiniciar. | `nucleo/Pruebas`. |
 | **Rutina** | Varias acciones con un nombre («buenas noches»). | Parte de la memoria. |
 | **Pantalla de voz** | La pantalla oscura con el espectro (opción B, ondas). | |
 | **Espectro** | El dibujo que se mueve con las frecuencias de la voz. | |

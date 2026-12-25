@@ -24,7 +24,7 @@ class Motor(private val ctx: Context) {
     val fichero: File get() = File(ctx.filesDir, "modelo.litertlm")
 
     /** Para probar sin copiarlo a mano: adb push … /sdcard/Android/data/com.argalla.ordenes/files/modelo.litertlm */
-    private val fuera: File? get() = ctx.getExternalFilesDir(null)?.let { File(it, "modelo.litertlm") }
+    private val fuera: File? get() = ctx.getExternalFilesDir(null)?.let { File(it, "modelo.litertlm") }?.takeIf { (ctx.applicationContext as com.argalla.ordenes.App).fueraVale }
 
     suspend fun prepara(): Boolean = withContext(Dispatchers.IO) {
         cerrojo.withLock {

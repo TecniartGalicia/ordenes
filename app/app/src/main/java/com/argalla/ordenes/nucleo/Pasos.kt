@@ -289,22 +289,39 @@ object Guardia {
 
     private fun palabras(s: String) = Regex("\\b(?:$s)\\b")
 
-    private val serio = palabras(
+    // Lo de siempre: verbos que en un botón pagan, envían, borran, llaman o conceden
+    private const val SERIO_BASE =
         "pagar|paga|comprar|pedir|pide|pidelo|hacer pedido|realizar pedido|tramitar pedido|tramitar|finalizar compra|finalizar pedido|confirmar|confirma|enviar|envia|mandar|publicar|postear|responder|transferir|" +
             "borrar|borra|eliminar|elimina|suprimir|vaciar|desinstalar|restablecer|formatear|reservar|contratar|suscribirse|suscribirme|suscribir|donar|firmar|llamar|videollamada|permitir|autorizar|" +
             "cerrar sesion|cancelar pedido|cancelar reserva|cancelar suscripcion|dar de baja|bloquear|bizum|anadir tarjeta|solicitar|" +
             "pay|buy|purchase|order|place order|checkout|check out|confirm|send|post|publish|tweet|reply|transfer|delete|remove|erase|empty trash|uninstall|reset|book|book now|reserve|subscribe|donate|sign|call|dial|" +
-            "video call|allow|authorize|grant|log out|sign out|cancel order|cancel booking|cancel subscription|block|request|submit|withdraw",
-    )
+            "video call|allow|authorize|grant|log out|sign out|cancel order|cancel booking|cancel subscription|block|request|submit|withdraw"
+    // Lo que una revisión encontró pasando sin pregunta. Son frases y no palabras sueltas cuando la palabra sola es también el nombre
+    // de un menú («Métodos de pago», «Lista de la compra», «Papelera»)
+    private const val SERIO_MAS =
+        "darse de baja|darme de baja|realizar pago|realizar el pago|hacer pago|hacer el pago|compra ya|compra ahora|compralo|completar compra|" +
+            "realizar el pedido|hacer el pedido|completar pedido|reserva ahora|reserva ya|suscribete|suscribirte|cancelar mi suscripcion|transferencia|" +
+            "mover a la papelera|enviar a la papelera|descartar|salir del grupo|abandonar grupo|instalar|envialo|publica|llamada de voz|llamada de audio|iniciar llamada|" +
+            "prueba gratuita|renovar|recargar|apostar|pujar|retirar|vender|invertir|aprobar|reportar|denunciar|dejar de seguir|desactivar cuenta|" +
+            "payment|install|discard|move to trash|move to bin|unsubscribe|cancel my subscription|leave group|voice call|audio call|start call|free trial|renew|top up|" +
+            "place bet|bet|place bid|bid|sell|invest|approve|report|unfollow|deactivate"
+    private val serio = palabras("$SERIO_BASE|$SERIO_MAS")
+    // «Aceptar» se pregunta si la pantalla habla de pagar o borrar; para eso valen solo los verbos de siempre, o cualquier tienda preguntaría
+    private val serioEnPantalla = palabras(SERIO_BASE)
+    // Palabras que son un botón delicado solo cuando son el rótulo entero: «Compartir» sí, «Compartir conexión» no
+    private val soloEntero = setOf("pago", "compra", "reserva", "pedido", "compartir", "share", "reenviar", "forward")
+    private val importe = Regex("\\d+(?:[.,]\\d{1,2})?\\s?(?:€|eur\\b|euros\\b|\\$|usd\\b|£)")
     private val generico = palabras("aceptar|acepto|ok|si|yes|continuar|continue|siguiente|next|listo|accept|agree|proceed|adelante|entendido|hecho|done")
     private val busqueda = palabras("buscar|busca|busqueda|search|find|url|direccion web|web address")
     private val dinero = palabras(
         "banco|banca|bank|banking|bbva|santander|caixabank|caixabanknow|imagin|abanca|sabadell|ing|bankinter|unicaja|kutxabank|laboral kutxa|ibercaja|cajamar|caja rural|ruralvia|" +
             "openbank|evo|pibank|myinvestor|wise|revolut|n26|bnext|paypal|wallet|cartera|monedero|bizum|binance|coinbase|kraken|trade republic|degiro|etoro|indexa|" +
-            "chase|wells fargo|barclays|hsbc|lloyds|monzo|venmo|cash app|google pay|samsung pay|samsung wallet|bit2me|xtb|bitpanda|trading 212|bitvavo",
+            "chase|wells fargo|barclays|hsbc|lloyds|monzo|venmo|cash app|google pay|samsung pay|samsung wallet|bit2me|xtb|bitpanda|trading 212|bitvavo|" +
+            "renta 4|cofidis|klarna|bunq|cetelem|wizink|american express|amex|mediolanum|targobank|triodos|deutsche bank|bnp paribas|credit agricole|" +
+            "agencia tributaria|aeat|seguridad social|carpeta ciudadana|mi dgt|midgt|crypto com|metamask|fintonic|import ss|carrefour pass",
     )
-    private val secretos = palabras("contrasenas|passwords|password manager|gestor de contrasenas|1password|bitwarden|lastpass|keepass|keepassdx|dashlane|nordpass|proton pass|authenticator|autenticador|authy|aegis|cl ve")
-    private val paqueteReservado = Regex("bank|banc|caixa|kutxa|wallet|\\.pay\\b|payments?|finan|broker|invest|crypto|trading|exchange|bizum|paypal|revolut|authenticator|password|keepass|bitwarden|lastpass|authy")
+    private val secretos = palabras("contrasenas|passwords|password manager|gestor de contrasenas|1password|bitwarden|lastpass|keepass|keepassdx|dashlane|nordpass|proton pass|authenticator|autenticador|authy|aegis|cl ve|samsung pass|2fas|duo mobile|enpass|midni|mi dni")
+    private val paqueteReservado = Regex("bank|banc|caixa|kutxa|wallet|\\.pay\\b|payments?|finan|broker|invest|crypto|trading|exchange|bizum|paypal|revolut|authenticator|password|keepass|bitwarden|lastpass|authy|klarna|cofidis|cetelem|bunq|wizink|\\bamex\\b|americanexpress|aeat|tributaria|samsungpass|metamask|enpass|twofas|fintonic")
 
     /**
      * ¿Es una app de banco, de pagos, de contraseñas o de códigos? Por su nombre o por su paquete: de estas no se apunta nada de lo que se lee.
@@ -314,6 +331,18 @@ object Guardia {
         Comprobador.llano(app).let { dinero.containsMatchIn(it) || secretos.containsMatchIn(it) } || paqueteReservado.containsMatchIn(paquete.lowercase())
 
     private val numero = Regex("[+()\\d\\s.-]{7,20}")
+
+    // Un número de tarjeta, un código partido en dos («482 913», «482-913») y de 4 a 8 cifras seguidas. No lo son una hora, una
+    // cantidad con decimales, un teléfono ni nuestras propias medidas («2350 ms», «12840 letras»)
+    private val codigos = listOf(
+        Regex("(?<!\\d)(?:\\d{4}[ -]?){3}\\d{4}(?!\\d)"),
+        Regex("(?<![\\d-])(?<!\\d[ -])\\d{3}[ -]\\d{3}(?![ -]?\\d)"),
+        Regex("(?<!\\d)(?<!\\d[.,])(?<!\\+)\\d{4,8}(?!\\d|[.,:]\\d|\\s?(?:ms|letras|mah|px)\\b)", RegexOption.IGNORE_CASE),
+    )
+    private val cifra = Regex("\\d")
+
+    /** [texto] sin los códigos de un solo uso que traiga (un SMS del banco, un PIN, una tarjeta): es lo que se apunta en el registro. */
+    fun sinCodigos(texto: String): String = codigos.fold(texto) { t, r -> r.replace(t) { cifra.replace(it.value, "·") } }
 
     // Pantallas donde se concede un permiso o un acceso especial (administrador, accesibilidad, superponer, instalar apps, todos
     // los archivos, notificaciones, uso). Ahí cualquier interruptor o botón de conceder se pregunta, diga lo que diga su rótulo.
@@ -337,11 +366,32 @@ object Guardia {
 
     private fun llanoId(id: String) = Comprobador.llano(id.replace(Regex("([a-z])([A-Z])"), "$1 $2"))
 
+    // lo que separa los textos de una fila: comas, puntos, barras, guiones, un paréntesis que se abre y el corte de [recorta]
+    private val trozos = Regex("\\s*[,;:|•·]\\s+|\\s+[-–—…]\\s+|\\.\\s+|\\s+\\(")
+
+    /**
+     * Un rótulo largo, recortado a [largo] letras sin perder el final: en una fila con varios textos el botón («Comprar ahora») va al
+     * final, y cortarlo dejaba a [mira] sin verlo.
+     */
+    fun recorta(s: String, largo: Int = 140): String {
+        if (s.length <= largo) return s
+        val cola = s.takeLast(largo / 3).substringAfter(' ')
+        return s.take(largo - cola.length - 3).trimEnd() + " … " + cola
+    }
+
     private fun esSerio(e: Elemento): Boolean {
         val t = Comprobador.llano(e.texto)
+        // sin texto (o solo con un dibujo), lo que diga el nombre interno del botón
+        if (t.isEmpty()) return e.tipo != "field" && serio.containsMatchIn(llanoId(e.id))
         // En un texto largo (un correo, un resultado) esas palabras son contenido; en un botón van solas o delante
-        val corto = t.split(' ').size <= 5
-        return (if (corto) serio.containsMatchIn(t) else serio.find(t)?.range?.first == 0) || (e.tipo != "field" && t.isEmpty() && serio.containsMatchIn(llanoId(e.id)))
+        fun serioEn(t: String) = t in soloEntero || if (t.split(' ').size <= 5) serio.containsMatchIn(t) else serio.find(t)?.range?.first == 0
+        if (serioEn(t)) return true
+        // con un importe a la vista la palabra vale esté donde esté: «Mantén pulsado para pagar 23,10 €»
+        if (importe.containsMatchIn(e.texto.lowercase()) && serio.containsMatchIn(t)) return true
+        // Una fila trae varios textos juntos y el botón va al final: «…, 29,99 €, Comprar ahora». Solo el último trozo: en medio va
+        // la vista previa de un mensaje o el asunto de un correo, que son contenido
+        val ultimo = e.texto.split(trozos).map(Comprobador::llano).lastOrNull { it.isNotEmpty() } ?: return false
+        return ultimo != t && serioEn(ultimo)
     }
 
     // Frases de petición, no la palabra suelta: «Huella digital» en Ajustes > Seguridad no es que se la pidan
@@ -371,13 +421,14 @@ object Guardia {
             when {
                 e == null -> Veredicto.NUNCA
                 e.tipo == "field" -> Veredicto.ADELANTE
-                e.texto.isEmpty() && e.id.isEmpty() -> Veredicto.CONFIRMAR
+                // sin nada que leer (ni texto ni nombre interno, o solo un dibujo): no se sabe qué hace
+                Comprobador.llano(e.texto).isEmpty() && llanoId(e.id).isEmpty() -> Veredicto.CONFIRMAR
                 esSerio(e) -> Veredicto.CONFIRMAR
                 esPantallaDePermisos(v) && (e.tipo == "switch" || e.tipo == "checkbox" || e.puesto != null || conceder.containsMatchIn(Comprobador.llano(e.texto))) -> Veredicto.CONFIRMAR
                 // Tocar un número, o casi cualquier fila de la app de teléfono, llama sin más preguntas
                 numero.matches(e.texto) || (v.esTelefono && e.tipo != "switch" && e.estado.isEmpty()) -> Veredicto.CONFIRMAR
                 // «Aceptar» no dice nada: lo que importa es qué se está aceptando
-                generico.matches(Comprobador.llano(e.texto)) && v.elementos.any { it !== e && serio.containsMatchIn(Comprobador.llano(it.texto)) } -> Veredicto.CONFIRMAR
+                generico.matches(Comprobador.llano(e.texto)) && v.elementos.any { it !== e && serioEnPantalla.containsMatchIn(Comprobador.llano(it.texto)) } -> Veredicto.CONFIRMAR
                 else -> Veredicto.ADELANTE
             }
         }

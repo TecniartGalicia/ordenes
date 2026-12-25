@@ -250,4 +250,9 @@
     <string name="v_voy">Voy.</string>
     <string name="v_te_escucho">Te sigo escuchando…</string>
     <string name="bur_seguir">Seguir escuchando unos segundos después de contestar</string>
+    <string name="a_fallos">Órdenes que salieron mal</string>
+    <string name="fallos_ayuda">Lo que marcas con «No era esto» se apunta aquí. Si quieres ayudar a mejorar la app, puedes compartirlo: antes verás exactamente qué se envía.</string>
+    <string name="fallos_compartir">Compartir para mejorar la app</string>
+    <string name="fallos_revisa_t">Esto es lo que se compartiría</string>
+    <string name="fallos_revisa">Solo se dejan las palabras de dar órdenes que la app conoce; lo demás (nombres, números, lo que escribes a otros) sale como marcas entre llaves. Léelo igualmente: si algo no quieres enviarlo, cancela y bórralo de la lista. La app no lo envía: lo mandas tú con la app que elijas.</string>
 </resources>

@@ -39,7 +39,7 @@ class MotorAgente(private val ctx: Context, private val ambito: CoroutineScope) 
     private val dentro get() = File(ctx.filesDir, "agente.litertlm")
 
     /** Para probar sin copiarlo a mano, igual que el pequeño. */
-    private val fichero get() = ctx.getExternalFilesDir(null)?.let { File(it, "agente.litertlm") }?.takeIf { it.exists() } ?: dentro
+    private val fichero get() = ctx.getExternalFilesDir(null)?.let { File(it, "agente.litertlm") }?.takeIf { it.exists() && (ctx.applicationContext as com.argalla.ordenes.App).fueraVale } ?: dentro
     override val hay get() = fichero.exists()
 
     fun instala(origen: InputStream) {

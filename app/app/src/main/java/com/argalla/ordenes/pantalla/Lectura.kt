@@ -121,5 +121,5 @@ object Lectura {
         return lado && !vertical
     }
 
-    private fun corta(s: String) = s.replace(Regex("\\s+"), " ").replace('"', '\'').trim().let { if (it.length > LARGO) it.take(LARGO) + "…" else it }
+    private fun corta(s: String) = s.replace(Regex("\\s+"), " ").replace('"', '\'').trim().let { com.argalla.ordenes.nucleo.Guardia.recorta(it, LARGO) }
 }

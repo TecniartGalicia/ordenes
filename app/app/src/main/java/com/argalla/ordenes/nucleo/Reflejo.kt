@@ -52,6 +52,9 @@ class Reflejo(private val vocabulario: Map<String, Set<String>>, private val vac
 
     private fun palabras(llana: String) = llana.split(' ').filter { it.isNotEmpty() && it !in vacias }
 
+    /** Las palabras con que se piden las acciones (no sus datos): lo único que un paquete de mejora deja pasar tal cual. */
+    fun palabrasDeOrden(): Set<String> = vocabulario.values.flatten().toSet() + vacias
+
     private fun esPregunta(orden: String, llana: String) = '?' in orden || '¿' in orden || PREGUNTA.containsMatchIn(llana)
 
     companion object {

@@ -90,7 +90,7 @@ class App : Application() {
     val motorAgente by lazy { com.argalla.ordenes.motor.MotorAgente(this, ambito) }
     val escucha by lazy { com.argalla.ordenes.voz.Escucha(this, ambito).also { if (vozPropia) it.propio = reconocedorPropio } }
     /** Reconocer la voz dentro de la app en vez de con el reconocedor del teléfono (apagado: se está comparando, ver ReconocedorPropio). */
-    val reconocedorPropio by lazy { com.argalla.ordenes.voz.ReconocedorPropio(java.io.File(getExternalFilesDir(null), "voz")) }
+    val reconocedorPropio by lazy { com.argalla.ordenes.voz.ReconocedorPropio(java.io.File(if (fueraVale) getExternalFilesDir(null) else filesDir, "voz")) }
     var vozPropia: Boolean
         get() = getSharedPreferences("app", MODE_PRIVATE).getString("voz", "telefono") == "propia"
         set(v) { getSharedPreferences("app", MODE_PRIVATE).edit().putString("voz", if (v) "propia" else "telefono").apply(); escucha.propio = if (v) reconocedorPropio else null }
@@ -98,13 +98,15 @@ class App : Application() {
     /** La memoria de cada perfil. Quién habla lo decide la sesión en cada orden. */
     val memorias by lazy { com.argalla.ordenes.memoria.Memorias(CofreCifrado(this)) }
     val huellas by lazy { Huellas(CofreCifrado(this), ExtractorSherpa(this)) }
-    val registro by lazy { com.argalla.ordenes.auditoria.Registro(this, com.argalla.ordenes.nucleo.Pruebas.registroDeFabrica(BuildConfig.BUILD_TYPE, ::llavePruebas)) }
+    val registro by lazy { com.argalla.ordenes.auditoria.Registro(this) { com.argalla.ordenes.nucleo.Pruebas.registroDeFabrica(BuildConfig.BUILD_TYPE, ::llavePruebas) } }
     /** Versión de pruebas (debug o pruebas): registra en logcat y acepta el gancho de adb. Un solo criterio para toda la app. */
     val depurable = BuildConfig.DEBUG
     /** La llave de las puertas de prueba (ver `Pruebas`): solo se pone por cable. Se lee cada vez, así vale ponerla con la app abierta. */
     fun llavePruebas(): String = runCatching {
         Runtime.getRuntime().exec(arrayOf("getprop", com.argalla.ordenes.nucleo.Pruebas.PROPIEDAD)).inputStream.bufferedReader().use { it.readText() }
     }.getOrDefault("")
+    /** Si valen los modelos dejados en la carpeta compartida de la app (ver `Pruebas.ficherosDeFuera`). */
+    val fueraVale get() = com.argalla.ordenes.nucleo.Pruebas.ficherosDeFuera(android.os.Build.VERSION.SDK_INT, ::llavePruebas)
     /** Solo la de depuración acepta órdenes por intent, y solo con la llave: sin ella, cualquier app instalada podría mandarlas. */
     val ganchosPorIntent get() = com.argalla.ordenes.nucleo.Pruebas.porIntent(BuildConfig.BUILD_TYPE, ::llavePruebas)
 
@@ -119,6 +121,7 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        registro.mudaLoViejo()
         // La burbuja mira el estado de la sesión sin que haya ninguna pantalla de Compose abierta: alguien tiene que avisar de los cambios
         val cambios = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
         ambito.launch { for (c in cambios) androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications() }
@@ -266,7 +269,7 @@ private fun Pantalla(vm: Sesion) {
         }
     }
     if (vm.verRegistro) PantallaRegistro(vm.elRegistro, vm::cierraRegistro)
-    vm.aprendido?.let { l -> PantallaAprendido(l, vm::olvida, vm::olvidaTodo, vm::cierraAprendido, vm::abreVoces) }
+    vm.aprendido?.let { l -> PantallaAprendido(l, vm::olvida, vm::olvidaTodo, vm::cierraAprendido, vm::abreVoces, vm::paqueteDeMejora) }
     vm.voces?.let { l -> PantallaVoces(l, vm::olvidaVoz, vm::cierraVoces, { n, d -> if (permisoMicro()) vm.empiezaAlta(n, d) else microfono.launch(Manifest.permission.RECORD_AUDIO) }) }
     vm.alta?.let { a ->
         PantallaVoz(

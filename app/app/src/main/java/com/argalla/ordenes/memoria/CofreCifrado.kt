@@ -37,9 +37,11 @@ class CofreCifrado(ctx: Context) : Cofre {
             val b = f.readFully()
             val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, clave, GCMParameterSpec(128, b, 0, 12)) }
             val a = JSONArray(String(c.doFinal(b, 12, b.size - 12), Charsets.UTF_8))
-            (0 until a.length()).map { i ->
+            // una clase que esta versión no conoce (la guardó una más nueva) se salta: perder ese recuerdo es mejor que perderlos todos
+            (0 until a.length()).mapNotNull { i ->
                 val o = a.getJSONObject(i)
-                Recuerdo(o.getLong("id"), Clase.valueOf(o.getString("clase")), o.getString("clave"), o.getString("valor"), o.getString("ver"), o.getLong("cuando"))
+                val clase = runCatching { Clase.valueOf(o.getString("clase")) }.getOrNull() ?: return@mapNotNull null
+                Recuerdo(o.getLong("id"), clase, o.getString("clave"), o.getString("valor"), o.getString("ver"), o.getLong("cuando"))
             }
         } catch (_: Exception) {
             // ilegible (clave perdida al restaurar el teléfono, fichero roto): se empieza de cero antes que fallar cada orden

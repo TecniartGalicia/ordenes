@@ -559,4 +559,111 @@ class ConversacionTest {
         assertEquals("create_note", hechas().last())
         assertNull(memorias.de("dueno").correccion("qué saldo tengo"))
     }
+
+    private val temporizador = Accion("set_timer", mapOf("duration" to "cinco minutos"))
+
+    @Test fun `corregir una orden apunta el fallo con lo que hizo y lo que se queria`() = runTest {
+        e.modelo["pon música"] = listOf(Accion("play_media"))
+        e.modelo["pon un temporizador de cinco minutos"] = listOf(temporizador)
+        val c = conversacion()
+        c.recibe("pon música", duenno); advanceUntilIdle()
+        c.recibe("no, quería decir pon un temporizador de cinco minutos", duenno); advanceUntilIdle()
+        assertEquals(
+            listOf(com.argalla.ordenes.nucleo.Fallo("pon música", listOf(Accion("play_media")), "pon un temporizador de cinco minutos", listOf(temporizador))),
+            memorias.de("dueno").fallos(),
+        )
+    }
+
+    @Test fun `el boton de no era esto apunta el fallo aunque no se diga que se queria`() = runTest {
+        e.modelo["pon música"] = listOf(Accion("play_media"))
+        val c = conversacion()
+        c.recibe("pon música", duenno); advanceUntilIdle()
+        c.noEraEsto()
+        assertEquals(listOf(com.argalla.ordenes.nucleo.Fallo("pon música", listOf(Accion("play_media")), "", emptyList())), memorias.de("dueno").fallos())
+    }
+
+    @Test fun `un fallo corregido sobre el banco no se apunta`() = runTest {
+        e.modelo["qué saldo tengo"] = listOf(Accion("screen_task"))
+        e.modelo["apunta 3.240,15 €"] = listOf(Accion("create_note", mapOf("text" to "3.240,15 €")))
+        val c = conversacion()
+        c.recibe("qué saldo tengo", duenno); advanceUntilIdle()
+        e.enfrente = Delante("Santander", "es.bancosantander.apps", inicio = false, nuestra = false, reservada = true)
+        c.recibe("no, quería apunta 3.240,15 €", duenno, enBurbuja = true); advanceUntilIdle()
+        assertTrue(memorias.de("dueno").fallos().toString(), memorias.de("dueno").fallos().isEmpty())
+    }
+
+    @Test fun `una orden dada sobre el banco no se apunta como fallo ni con el boton`() = runTest {
+        e.modelo["qué saldo tengo"] = listOf(Accion("create_note", mapOf("text" to "saldo")))
+        e.enfrente = Delante("Santander", "es.bancosantander.apps", inicio = false, nuestra = false, reservada = true)
+        val c = conversacion()
+        c.recibe("qué saldo tengo", duenno, enBurbuja = true); advanceUntilIdle()
+        c.noEraEsto()
+        assertTrue(memorias.de("dueno").fallos().toString(), memorias.de("dueno").fallos().isEmpty())
+    }
+
+    @Test fun `una voz desconocida no apunta fallos`() = runTest {
+        e.modelo["pon música"] = listOf(Accion("play_media"))
+        e.modelo["pon un temporizador de cinco minutos"] = listOf(temporizador)
+        val c = conversacion()
+        c.recibe("pon música", duenno); advanceUntilIdle()
+        c.recibe("no, quería decir pon un temporizador de cinco minutos", extranna); advanceUntilIdle()
+        assertTrue(memorias.de("dueno").fallos().isEmpty() && memorias.de("_nadie").fallos().isEmpty())
+    }
+
+    private val volumen = Accion("volume", mapOf("direction" to "up"))
+
+    @Test fun `la correccion va a la orden que no se entendio y no a la que salio bien antes`() = runTest {
+        e.modelo["pon música"] = listOf(Accion("play_media"))
+        e.modelo["sube el volumen"] = listOf(volumen)
+        val c = conversacion()
+        c.recibe("pon música", duenno); advanceUntilIdle()
+        c.recibe("sube el brillo a tope", duenno); advanceUntilIdle()
+        c.recibe("no, quería decir sube el volumen", duenno); advanceUntilIdle()
+        assertNull(memorias.de("dueno").correccion("pon música"))
+        assertEquals(listOf(volumen), memorias.de("dueno").correccion("sube el brillo a tope"))
+        assertEquals(listOf(com.argalla.ordenes.nucleo.Fallo("sube el brillo a tope", emptyList(), "sube el volumen", listOf(volumen))), memorias.de("dueno").fallos())
+    }
+
+    @Test fun `el boton y despues la orden buena dejan un solo fallo, completo`() = runTest {
+        e.modelo["pon música"] = listOf(Accion("play_media"))
+        e.modelo["sube el volumen"] = listOf(volumen)
+        val c = conversacion()
+        c.recibe("pon música", duenno); advanceUntilIdle()
+        c.noEraEsto()
+        c.recibe("sube el volumen", duenno); advanceUntilIdle()
+        assertEquals(listOf(com.argalla.ordenes.nucleo.Fallo("pon música", listOf(Accion("play_media")), "sube el volumen", listOf(volumen))), memorias.de("dueno").fallos())
+    }
+
+    @Test fun `una correccion a medias caduca y no se queda con una orden de mas tarde`() = runTest {
+        e.modelo["pon música"] = listOf(Accion("play_media"))
+        e.modelo["sube el volumen"] = listOf(volumen)
+        val c = conversacion()
+        c.recibe("pon música", duenno); advanceUntilIdle()
+        c.noEraEsto()
+        e.reloj += 10 * 60_000
+        c.recibe("sube el volumen", duenno); advanceUntilIdle()
+        assertNull(memorias.de("dueno").correccion("pon música"))
+        assertEquals("", memorias.de("dueno").fallos().single().queria)
+    }
+
+    @Test fun `si la orden que corrige tampoco sale, la siguiente no se toma por la buena`() = runTest {
+        e.modelo["pon música"] = listOf(Accion("play_media"))
+        e.modelo["sube el volumen"] = listOf(volumen)
+        val c = conversacion()
+        c.recibe("pon música", duenno); advanceUntilIdle()
+        c.recibe("no, quería decir algo que no existe", duenno); advanceUntilIdle()
+        c.recibe("sube el volumen", duenno); advanceUntilIdle()
+        assertNull(memorias.de("dueno").correccion("pon música"))
+    }
+
+    @Test fun `no, gracias no es una correccion`() = runTest {
+        e.modelo["pon música"] = listOf(Accion("play_media"))
+        e.modelo["sube el volumen"] = listOf(volumen)
+        val c = conversacion()
+        c.recibe("pon música", duenno); advanceUntilIdle()
+        c.recibe("No, gracias", duenno); advanceUntilIdle()
+        c.recibe("sube el volumen", duenno); advanceUntilIdle()
+        assertNull(memorias.de("dueno").correccion("pon música"))
+        assertTrue(memorias.de("dueno").fallos().isEmpty())
+    }
 }

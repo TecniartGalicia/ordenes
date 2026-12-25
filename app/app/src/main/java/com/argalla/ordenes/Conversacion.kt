@@ -98,7 +98,7 @@ interface Oyente {
 private val RELLENO = Regex("^(eso|esto|that|this)?[,.]?\\s*((yo )?(quer[ií]a|quiero|i want(ed)?)\\b[,.]?)?\\s*", RegexOption.IGNORE_CASE)
 
 /** «No, …», «quería decir …»: lo que sigue es lo que se quería en la orden anterior. */
-private val CORRIGE = Regex("^(no,? (era|quer[ií]a decir|quer[ií]a|me refer[ií]a a)|quer[ií]a decir|me refer[ií]a a|lo que quer[ií]a era|no,|no,? i meant|i meant|not that,?|that's not what i meant,?)\\s*", RegexOption.IGNORE_CASE)
+private val CORRIGE = Regex("^(no,? (era|quer[ií]a decir|quer[ií]a|me refer[ií]a a)|quer[ií]a decir|me refer[ií]a a|lo que quer[ií]a era|no,(?!\\s*(?:gracias|thanks|thank you|nada)\\b)|no,? i meant|i meant|not that,?|that's not what i meant,?)\\s*", RegexOption.IGNORE_CASE)
 
 private val SIES = setOf("si", "vale", "ok", "hazlo", "si hazlo", "envialo", "claro", "adelante", "yes", "yes do it", "sure", "do it", "send it")
 private val NOES = setOf("no", "cancela", "cancelar", "cancelalo", "dejalo", "nada", "olvidalo", "cancel", "never mind", "forget it", "stop")
@@ -218,6 +218,14 @@ class Conversacion(
     private var ultimaHora = 0L
     /** La orden que se está corrigiendo: la próxima que salga bien se guarda como la buena para ella. */
     private var corrigiendo: String? = null
+    /** Lo que se hizo con la orden que se está corrigiendo, para apuntar el fallo. null: no se apunta (era sobre una app reservada). */
+    private var hizoMal: List<Accion>? = null
+    /** Hasta cuándo vale la corrección en curso: pasado ese rato, la orden que llegue ya no es «lo que se quería». */
+    private var corrigeHasta = 0L
+    private var ultimaHecha: List<Accion> = emptyList()
+    private var ultimaReservada = false
+    /** Sin los datos internos («_rotulo», «_aviso»), que son texto de la pantalla o de otra app. */
+    private fun sinInternos(l: List<Accion>) = l.map { a -> Accion(a.nombre, a.datos.filterKeys { !it.startsWith("_") }) }
 
     private fun s(id: Int, vararg a: Any) = entorno.texto(id, *a)
 
@@ -264,6 +272,8 @@ class Conversacion(
             val objetivo = if (p != null) ordenDicha else ultimaOrden?.takeIf { entorno.ahora() - ultimaHora < CADUCA_MS }
             objetivo?.also { texto2 = RELLENO.replace(texto.substring(m.range.last + 1).trim(), "").trim() }
         }
+        // lo que se hizo (o se iba a hacer) con la orden que se corrige; nada si era sobre una app reservada
+        val malHecho = if (corrige == null) null else if (p != null) sinInternos(listOf(p.accion)).takeIf { !reservado } else ultimaHecha.takeIf { !ultimaReservada }
         if (corrige == null && p != null) {
             // cancelar lo puede cualquiera; contestar, solo quien lo pidió (o el dueño desde el teclado)
             if (corto in NOES) {
@@ -299,6 +309,8 @@ class Conversacion(
         hiloReservado = !desconocido && previoReservado
         if (corrige != null) {
             corrigiendo = corrige
+            hizoMal = malHecho
+            corrigeHasta = entorno.ahora() + CADUCA_MS
             if (texto2.isEmpty()) { di(s(R.string.dime_que_querias), Tono.BIEN); return oyente.acabo() }
         }
         orden = texto2
@@ -493,12 +505,25 @@ class Conversacion(
 
     /** Al terminar una orden: si se estaba corrigiendo otra, se aprende; y queda como la última, por si hay que corregirla. */
     private fun cierraOrden() {
-        if (ejecutadas.isEmpty() || desconocido) return
-        corrigiendo?.takeIf { !cancelada && !reservado }?.let { mal ->
+        if (desconocido) return
+        if (ejecutadas.isEmpty()) {
+            // No se hizo nada. Si era la orden buena de una corrección, esa corrección se acaba aquí: la siguiente orden no es «lo que
+            // se quería». Y un «no, quería decir…» que llegue ahora es de esta orden, no de la última que salió bien.
+            corrigiendo = null; hizoMal = null
+            if (!cancelada && ordenDicha.isNotBlank()) { ultimaOrden = ordenDicha; ultimaHecha = emptyList(); ultimaReservada = reservado; ultimaHora = entorno.ahora() }
+            return
+        }
+        // sin [hizoMal] la orden corregida era sobre una app reservada: ni se aprende ni se apunta
+        val hecho = hizoMal
+        corrigiendo?.takeIf { !cancelada && !reservado && hecho != null && entorno.ahora() <= corrigeHasta }?.let { mal ->
             memoria.aprendeCorreccion(mal, ejecutadas.toList(), "«$mal» → «$ordenDicha»")
+            memoria.apuntaFallo(com.argalla.ordenes.nucleo.Fallo(mal, hecho.orEmpty(), ordenDicha, sinInternos(ejecutadas)))
             di(s(R.string.apuntada_correccion, mal), Tono.BIEN)
         }
         corrigiendo = null
+        hizoMal = null
+        ultimaHecha = sinInternos(ejecutadas)
+        ultimaReservada = reservado
         ultimaOrden = ordenDicha
         ultimaHora = entorno.ahora()
         puedeCorregir = true
@@ -555,6 +580,10 @@ class Conversacion(
     fun noEraEsto() {
         val u = ultimaOrden ?: return
         corrigiendo = u
+        corrigeHasta = entorno.ahora() + CADUCA_MS
+        // el fallo se apunta ya, aunque luego no se diga qué se quería; al corregirlo se completa
+        hizoMal = ultimaHecha.takeIf { !ultimaReservada }
+        hizoMal?.let { memoria.apuntaFallo(com.argalla.ordenes.nucleo.Fallo(u, it, "", emptyList())) }
         puedeCorregir = false
         di(s(R.string.dime_que_querias), Tono.BIEN)
     }

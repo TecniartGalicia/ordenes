@@ -250,4 +250,9 @@
     <string name="v_voy">On it.</string>
     <string name="v_te_escucho">Still listening…</string>
     <string name="bur_seguir">Keep listening for a few seconds after answering</string>
+    <string name="a_fallos">Orders that went wrong</string>
+    <string name="fallos_ayuda">What you mark with “Not this” is kept here. If you want to help improve the app you can share it: you will see exactly what is sent first.</string>
+    <string name="fallos_compartir">Share to improve the app</string>
+    <string name="fallos_revisa_t">This is what would be shared</string>
+    <string name="fallos_revisa">Only the command words the app knows are kept; everything else (names, numbers, what you write to others) appears as placeholders in braces. Read it anyway: if there is something you do not want to send, cancel and delete it from the list. The app does not send it: you do, with the app you choose.</string>
 </resources>

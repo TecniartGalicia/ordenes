@@ -6,7 +6,7 @@ Gracias por querer echar una mano. *English speakers: issues and pull requests i
 
 **Probarla y contarlo.** Compílala (ver el [léeme](README.md)), úsala un rato y abre una incidencia con lo que pasó: qué teléfono, qué versión de Android, qué fue bien y qué no. Un «en mi teléfono no arranca el agente» vale tanto como un arreglo.
 
-**Órdenes que fallan.** Qué dijiste, qué hizo y qué esperabas. Con eso se entrena la siguiente versión del modelo.
+**Órdenes que fallan.** Qué dijiste, qué hizo y qué esperabas. Con eso se entrena la siguiente versión del modelo. La app lo apunta sola: pulsa «No era esto» cuando falle y, cuando quieras, entra en «Lo que he aprendido» y comparte el paquete de mejora. Verás antes el texto exacto, sin nombres ni números; pégalo en una incidencia.
 
 **Cuidado con los datos personales.** Antes de pegar una frase, cambia los nombres de personas, teléfonos y direcciones por otros inventados. No subas capturas con conversaciones, contactos o datos de otras personas.
 

@@ -96,4 +96,25 @@ class MemoriaTest {
         m.anotaEleccion("send_message:carmen", "sms", "x")
         assertTrue(m.lista().isEmpty())
     }
+
+    @Test fun `un fallo apuntado se recupera entero y el mismo dicho lo sustituye`() {
+        val f = com.argalla.ordenes.nucleo.Fallo("pon música", listOf(Accion("play_media")), "", emptyList())
+        m.apuntaFallo(f)
+        assertEquals(listOf(f), m.fallos())
+        val g = f.copy(queria = "pon un temporizador de cinco minutos", bien = listOf(Accion("set_timer", mapOf("duration" to "cinco minutos"))))
+        m.apuntaFallo(g)
+        assertEquals(listOf(g), m.fallos())
+    }
+
+    @Test fun `se guardan los doscientos ultimos fallos`() {
+        repeat(205) { m.apuntaFallo(com.argalla.ordenes.nucleo.Fallo("orden $it", emptyList(), "", emptyList())) }
+        assertEquals(200, m.fallos().size)
+        assertEquals("orden 204", m.fallos().last().dicho)
+        assertEquals("orden 5", m.fallos().first().dicho)
+    }
+
+    @Test fun `un fallo con caracteres de control en la frase no se pierde`() {
+        m.apuntaFallo(com.argalla.ordenes.nucleo.Fallo("pon\u001C música", emptyList(), "", emptyList()))
+        assertEquals("pon  música", m.fallos().single().dicho)
+    }
 }

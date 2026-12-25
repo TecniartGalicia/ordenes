@@ -38,4 +38,12 @@ class PruebasTest {
         Pruebas.porDifusion(false) { mirada = true; "1" }
         assertFalse(mirada)
     }
+
+    @Test fun `los ficheros de la carpeta compartida solo valen donde ninguna otra app llega, o con la llave`() {
+        assertTrue(Pruebas.ficherosDeFuera(30, sin))
+        assertTrue(Pruebas.ficherosDeFuera(36, sin))
+        assertFalse(Pruebas.ficherosDeFuera(29, sin))
+        assertFalse(Pruebas.ficherosDeFuera(28, sin))
+        assertTrue(Pruebas.ficherosDeFuera(28, puesta))
+    }
 }

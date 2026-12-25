@@ -21,6 +21,8 @@ Tenemos otra variante (`v6b`) entrenada además con MTOP, que es CC BY-SA 4.0. R
   adb push gemma-4-E4B-it.litertlm /sdcard/Android/data/com.argalla.ordenes/files/agente.litertlm
   ```
 
+En Android 9 y 10 la app no usa los modelos de esa carpeta, porque allí otras apps pueden cambiarlos; para probar hace falta poner antes la llave de pruebas: `adb shell setprop debug.ordenes.pruebas 1`.
+
 Sin este modelo la app funciona, pero solo con las 45 acciones.
 
 ## Huella de voz

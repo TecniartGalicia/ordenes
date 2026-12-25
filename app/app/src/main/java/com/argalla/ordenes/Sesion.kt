@@ -434,6 +434,9 @@ class Sesion(private val app: App) {
     fun cierraAprendido() { aprendido = null }
     fun olvida(id: Long) { memoriaDueno.olvida(id); aprendido = memoriaDueno.lista() }
     fun olvidaTodo() { memoriaDueno.olvidaTodo(); aprendido = memoriaDueno.lista() }
+    /** El paquete de mejora del dueño: sus fallos apuntados, ya sin nombres ni números. Solo sale si él lo comparte. */
+    fun paqueteDeMejora(): String =
+        com.argalla.ordenes.nucleo.Paquete.texto(memoriaDueno.fallos().takeLast(100), app.reflejo.palabrasDeOrden(), BuildConfig.VERSION_NAME)
 
     fun abreVoces() { voces = huellas.lista() }
     fun cierraVoces() { voces = null; alta = null; escucha.para() }

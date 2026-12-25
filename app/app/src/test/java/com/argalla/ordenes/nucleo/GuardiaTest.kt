@@ -3,6 +3,7 @@ package com.argalla.ordenes.nucleo
 import com.argalla.ordenes.nucleo.Guardia.Decision
 import com.argalla.ordenes.nucleo.Guardia.Motivo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -72,5 +73,25 @@ class GuardiaTest {
 
     @Test fun `una voz desconocida no pulsa nada, aunque sea inofensivo`() {
         assertTrue(d("press", tocaria = "Ajustes", voz = false) is Decision.VozDesconocida)
+    }
+    @Test fun `en lo que se apunta no quedan codigos de un solo uso, vengan como vengan`() {
+        assertEquals("Tu código es ······. No lo compartas", Guardia.sinCodigos("Tu código es 482913. No lo compartas"))
+        assertEquals("PIN ····", Guardia.sinCodigos("PIN 0412"))
+        for (c in listOf("482-913", "482 913", "Código:482913", "ref.482913", "G-123456", "4111 1111 1111 1111", "4111111111111111"))
+            assertFalse(c, Regex("\\d{3}").containsMatchIn(Guardia.sinCodigos("usa $c para entrar")))
+    }
+
+    @Test fun `las horas, las cantidades, los telefonos y nuestros tiempos se siguen apuntando`() {
+        for (t in listOf("alarma a las 07:30, 10 minutos, 600 111 222, 1234,50 €, +34600111222", "tiempos: leer 2350 ms, escribir 1210 ms", "--- paso 3, 4120 ms", "LEE Chrome: 12840 letras"))
+            assertEquals(t, Guardia.sinCodigos(t))
+    }
+
+    @Test fun `mas bancos, financieras, llaves y la administracion son reservadas`() {
+        for (a in listOf("Renta 4", "Cofidis", "Klarna", "bunq", "Cetelem", "Agencia Tributaria", "Samsung Pass", "WiZink", "American Express", "Cl@ve PIN", "MetaMask", "2FAS", "Enpass", "MiDNI"))
+            assertTrue(a, Guardia.esReservada(a))
+        for (p in listOf("com.klarna.android", "es.aeat.pin24h", "com.americanexpress.android.acctsvcs.es", "io.metamask"))
+            assertTrue(p, Guardia.esReservada("App", p))
+        // «amex» dentro de otra palabra no convierte un juego en un banco
+        assertFalse(Guardia.esReservada("Juego", "com.estudio.gamexplorer"))
     }
 }

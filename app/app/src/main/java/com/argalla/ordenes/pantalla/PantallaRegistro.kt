@@ -38,7 +38,7 @@ fun PantallaRegistro(registro: Registro, cierra: () -> Unit) {
                 Text(stringResource(R.string.registro), Modifier.weight(1f), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = c.onBackground)
                 IconButton(cierra, Modifier.size(48.dp)) { Icon(painterResource(R.drawable.ic_cerrar), stringResource(R.string.cerrar), tint = c.onSurfaceVariant) }
             }
-            Text(stringResource(R.string.registro_ayuda, registro.carpeta?.path.orEmpty()), color = c.onSurfaceVariant, fontSize = 14.sp)
+            Text(stringResource(R.string.registro_ayuda, registro.carpeta.path), color = c.onSurfaceVariant, fontSize = 14.sp)
             Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.registro_activo), Modifier.weight(1f), color = c.onBackground)
                 Switch(activo, { activo = it; registro.activo = it })

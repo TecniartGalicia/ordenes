@@ -4,7 +4,7 @@ import com.argalla.ordenes.nucleo.Accion
 import com.argalla.ordenes.nucleo.Comprobador
 
 /** Qué es cada recuerdo. */
-enum class Clase { PERSONA, SITIO, CORRECCION, PREFERENCIA, ELECCION, RECORRIDO, HUELLA, RUTINA, HISTORIAL }
+enum class Clase { PERSONA, SITIO, CORRECCION, PREFERENCIA, ELECCION, RECORRIDO, HUELLA, RUTINA, HISTORIAL, FALLO }
 
 /**
  * Un recuerdo. [clave] es lo dicho en forma llana («mama», «el gimnasio», «cronometra {0} minutos»);
@@ -96,6 +96,26 @@ class Memoria(private val cofre: Cofre, val perfil: String = DUENO, private val 
         }
         val datos = acciones.map { a -> Accion(a.nombre, a.datos.mapValues { (_, v) -> fichas(v).joinToString(" ") { huecos[it] ?: it }.takeIf { t -> huecos.keys.any { it in fichas(v) } } ?: v }) }
         pon(Clase.CORRECCION, molde.joinToString(" "), escribeAcciones(datos), ver)
+    }
+
+    // ---------- fallos apuntados ----------
+
+    /** Apunta una orden que salió mal, para que su dueño pueda compartirla. El mismo [Fallo.dicho] sustituye al anterior. */
+    fun apuntaFallo(f: com.argalla.ordenes.nucleo.Fallo) {
+        // los separadores de guardado no pueden venir dentro de una frase
+        fun sinControl(s: String) = s.replace(Regex("[\\u001C-\\u001F]"), " ")
+        val dicho = sinControl(f.dicho); val queria = sinControl(f.queria)
+        val k = Comprobador.llano(dicho)
+        if (k.isEmpty()) return
+        pon(Clase.FALLO, k, listOf(dicho, queria, escribeAcciones(f.hizo), escribeAcciones(f.bien)).joinToString("\u001C"), if (queria.isBlank()) "«$dicho»" else "«$dicho» → «$queria»")
+        // se quedan los 200 últimos
+        val l = todo()
+        val viejos = l.filter { it.clase == Clase.FALLO }.sortedBy { it.id }.dropLast(200)
+        if (viejos.isNotEmpty()) { l.removeAll(viejos.toSet()); guarda() }
+    }
+
+    fun fallos(): List<com.argalla.ordenes.nucleo.Fallo> = todo().filter { it.clase == Clase.FALLO }.sortedBy { it.id }.mapNotNull { r ->
+        r.valor.split('\u001C').takeIf { it.size == 4 }?.let { com.argalla.ordenes.nucleo.Fallo(it[0], leeAcciones(it[2]), it[1], leeAcciones(it[3])) }
     }
 
     // ---------- recorridos del agente ----------

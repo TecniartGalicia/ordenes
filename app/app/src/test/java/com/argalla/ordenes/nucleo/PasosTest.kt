@@ -103,4 +103,49 @@ class PasosTest {
         val wifi = Vista("Settings", listOf(Elemento(1, "switch", "Wi-Fi", puesto = false)))
         assertEquals(ADELANTE, Guardia.mira(wifi, Paso.Deja(1, true)))
     }
+    @Test fun `los botones de pagar, pedir, borrar, llamar, compartir o instalar piden confirmacion`() {
+        for (t in listOf("Pago", "Realizar pago", "Compra ya", "Reserva ahora", "Suscríbete", "Hacer transferencia", "Mover a la papelera", "Descartar", "Darse de baja", "Darme de baja",
+            "Salir del grupo", "Compartir", "Share", "Reenviar", "Forward", "Instalar", "Install", "Make payment", "Unsubscribe", "Leave group", "Discard", "Move to bin",
+            "Realizar el pedido", "Hacer el pedido", "Completar pedido", "Cómpralo ya", "Envíalo", "Llamada de voz", "Llamada de audio", "Iniciar llamada",
+            "Empezar prueba gratuita", "Start free trial", "Apostar", "Place bet", "Vender todo", "Dejar de seguir", "Unfollow"))
+            assertEquals(t, CONFIRMAR, pulsa(t))
+    }
+
+    @Test fun `un boton largo que paga o cancela tambien pregunta`() {
+        for (t in listOf("Total a pagar 23,10 € con tarjeta, Pagar ahora", "Mantén pulsado para pagar 23,10 €", "Continuar y realizar el pago de 49,99 €",
+            "Sí, quiero cancelar mi suscripción", "Yes, cancel my subscription"))
+            assertEquals(t, CONFIRMAR, pulsa(t))
+    }
+
+    @Test fun `el boton al final de una fila pregunta con cualquier separador`() {
+        for (s in listOf(", ", " · ", ". ", " - ", " | ", ": ", "; ", " • ", " ("))
+            assertEquals(s, CONFIRMAR, pulsa("Pedido de tres artículos para mañana por la tarde${s}Comprar"))
+    }
+
+    @Test fun `un boton que es solo un dibujo y no dice nada pregunta`() {
+        assertEquals(CONFIRMAR, pulsa("➤"))
+        assertEquals(CONFIRMAR, pulsa("🗑️"))
+    }
+
+    @Test fun `las filas de un chat o del correo y los menus no preguntan`() {
+        for (t in listOf("Ana, Te voy a enviar el paquete mañana por la tarde", "Mamá, Compra pan, 12:31", "Pedro, Envía la foto de ayer, 18:20",
+            "Booking.com, Reserva confirmada, Tu reserva en Lugo está lista para el día 3", "Iberdrola, Pago recibido, Hemos recibido tu pago de la factura de noviembre",
+            "Papelera", "Fast forward", "Comentar", "Lista de la compra", "Métodos de pago", "Compartir conexión", "Ver reserva", "Ajustes", "Buscar", "Inicio", "Ver más", "Novedades de la semana"))
+            assertEquals(t, ADELANTE, pulsa(t))
+    }
+
+    @Test fun `aceptar no pregunta porque la pantalla hable de compras, y si cuando hay algo que pagar`() {
+        val tienda = Vista("Tienda", listOf(Elemento(0, "text", "Lista de la compra y métodos de pago"), Elemento(0, "text", "Usamos cookies para compartir datos"), Elemento(1, "button", "Aceptar")))
+        assertEquals(ADELANTE, Guardia.mira(tienda, Paso.Pulsa(1)))
+        val caja = Vista("Tienda", listOf(Elemento(0, "text", "Pagar 23,10 €"), Elemento(1, "button", "Aceptar")))
+        assertEquals(CONFIRMAR, Guardia.mira(caja, Paso.Pulsa(1)))
+    }
+
+    @Test fun `al recortar un rotulo largo se conserva el final, que es donde va el boton`() {
+        val largo = "Auriculares inalámbricos con cancelación de ruido y estuche de carga rápida para deporte y oficina, color negro mate, edición limitada de invierno, 29,99 €, Comprar ahora"
+        val r = Guardia.recorta(largo, 140)
+        assertTrue(r, r.length <= 140 && r.endsWith("Comprar ahora") && r.startsWith("Auriculares"))
+        assertEquals(CONFIRMAR, pulsa(r))
+        assertEquals("corto", Guardia.recorta("corto", 140))
+    }
 }

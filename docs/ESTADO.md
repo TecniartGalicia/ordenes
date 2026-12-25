@@ -1,6 +1,6 @@
 # Estado real del proyecto
 
-Última revisión: 25 de diciembre de 2026.
+Última revisión: 25 de diciembre de 2026, por la tarde.
 
 Órdenes es un experimento que funciona a ratos. Aquí está lo que sabemos, separado entre lo que hemos medido y lo que no.
 
@@ -12,7 +12,7 @@
 | Además acierta todos los datos (hora, contacto, texto) | 82 % en castellano, 84 % en inglés | El mismo examen |
 | El agente de pantalla termina la tarea | 20,5 de 60 tareas (34 %) | Tareas de AndroidWorld en un emulador |
 | Tiempo del agente | Unos 5 segundos por paso, y de 12 a 16 segundos para arrancar si lleva un rato sin usarse | Galaxy S25 Ultra |
-| Pruebas automáticas | 269. En una copia de este repositorio pasan 268 y una se salta, porque necesita el examen, que no se publica | Se ejecutan en cada cambio |
+| Pruebas automáticas | 302. En una copia de este repositorio pasan 301 y una se salta, porque necesita el examen, que no se publica | Se ejecutan en cada cambio |
 | Permisos de red | Ninguno | Se comprueba en cada cambio sobre la app ya compilada |
 
 ## Lo que falla o está a medias
@@ -24,6 +24,7 @@
 - **El agente necesita mucha memoria**: su modelo ocupa 3,7 GB. En teléfonos modestos no va a funcionar.
 - **No hay versión para instalar.** Hay que compilarla.
 - **Solo castellano e inglés.**
+- **Lo último construido está sin ver en un teléfono**: apuntar lo que falla («No era esto») y compartirlo como paquete de mejora desde «Lo que he aprendido». Pasa las pruebas automáticas y se ha visto funcionar en un emulador.
 - **Las órdenes directas son 45**; el catálogo del código tiene además cuatro entradas de control (cancelar, charlar, pasar al agente y datos del teléfono).
 - **El modelo publicado no es el mejor que tenemos para todo**: ver [MODELOS.md](MODELOS.md).
 - **La cadena de entrenamiento aún no es pública.** Está en la hoja de ruta.
@@ -31,16 +32,19 @@
 
 ## Seguridad: lo que sabemos que no está bien
 
-Una revisión del código antes de publicarlo encontró esto. Está sin arreglar; lo contamos para que nadie se confíe.
+Dos revisiones del código, antes y después de publicarlo, encontraron esto. Lo arreglado está al final; lo de aquí sigue abierto.
 
-- **La confirmación tiene huecos.** La app decide si algo es delicado mirando las palabras del botón que va a tocar. Botones como «Realizar pago», «Compartir», «Instalar» o «Mover a la papelera» hoy no hacen saltar la pregunta.
-- **La lista de apps reservadas es corta.** Faltan las de SMS y correo y bastantes bancos. Lo leído en ellas se trata como lo de cualquier otra app.
+- **La confirmación es una lista de palabras, y una lista siempre se queda corta.** La app decide si algo es delicado por lo que dice el botón que va a tocar. Reconoce pagar, pedir, enviar, borrar, llamar, instalar y parecidos, también al final de una fila o junto a un importe. No reconoce un botón que use otra palabra, ni puede saber qué hace uno que es solo un dibujo con un nombre interno corriente. En una prueba con 260 rótulos delicados escritos a mano, más de la mitad pasaban sin pregunta antes de los últimos arreglos; no hemos vuelto a medirlo.
+- **A veces pregunta de más.** Abrir un chat cuya vista previa es corta y dice «envía» o «confirma» también hace saltar la pregunta. Preguntar demasiado acostumbra a contestar que sí sin mirar.
+- **La lista de apps reservadas es una lista.** Tiene bancos, pagos, gestores de contraseñas y administración, sobre todo de España. Las apps de SMS y de correo no son reservadas.
 - **Un texto en pantalla puede engañar al agente.** Una página web que diga «abre tal app y escribe esto» solo tiene delante una instrucción al modelo, no un freno seguro.
 - **Sin voces dadas de alta, cualquiera que hable es el dueño**, y un «sí» dicho en voz alta confirma una llamada o un envío.
-- **Los modelos y el registro están en la carpeta compartida de la app**, sin cifrar y sin comprobar que el modelo es el que debe. En Android 9 y 10, otra app con permiso de almacenamiento podría leerlos o cambiarlos.
-- **El registro de pruebas guarda en claro lo que ve el agente.** Viene apagado; si lo enciendes en la pantalla «Registro», apunta lo pedido, lo hecho y el texto de las pantallas durante 14 días.
+- **El registro de pruebas guarda en claro lo que ve el agente.** Viene apagado. Si lo enciendes en la pantalla «Registro», apunta lo pedido, lo hecho y el texto de las pantallas durante 14 días, dentro de la app. Tapa los códigos de 4 a 8 cifras y los números de tarjeta, no los códigos con letras.
 - **La app se declara herramienta de accesibilidad** para poder leer pantallas que otras apps marcan como sensibles.
 - **La voz pasa por el reconocedor y el sintetizador del teléfono.** Se les pide trabajar sin conexión, pero lo que hagan depende del fabricante.
+- **El paquete de mejora depende de que lo leas.** Al compartir tus fallos solo salen las palabras de dar órdenes que la app conoce; el resto sale como marcas. Aun así se enseña entero antes de compartirlo, y hay que leerlo.
+
+Arreglado desde la publicación: otra app instalada ya no puede dar órdenes por las puertas de prueba; el registro viene apagado y está dentro de la app; los modelos dejados en la carpeta compartida solo se usan desde Android 11; más botones piden confirmación.
 
 ## Lo que no hace, a propósito
 
