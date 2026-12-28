@@ -14,6 +14,6 @@ baja app/app/libs/sherpa-onnx-static-2.0.4.aar https://github.com/k2-fsa/sherpa-
 if [ "$1" != "--solo-compilar" ]; then
   # Huella de voz (CAM++, Apache 2.0) y modelo de órdenes (derivado de FunctionGemma, ver docs/MODELOS.md)
   baja app/app/src/main/assets/huella.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx 98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5
-  baja app/app/src/main/assets/modelo.litertlm https://github.com/TecniartGalicia/ordenes/releases/download/modelo-v6a/modelo.litertlm e4bbaca63aab0fb7b59ffb92756f2036297d529ff72b473f894cac6793dd35db
+  baja app/app/src/main/assets/modelo.litertlm https://github.com/TecniartGalicia/ordenes/releases/download/modelo-v7/modelo.litertlm dc2128b2d9c3831feae839e766980d5a9074b87af3ed8f70d435b66ab09f3a37
 fi
 ls -la app/app/libs app/app/src/main/assets

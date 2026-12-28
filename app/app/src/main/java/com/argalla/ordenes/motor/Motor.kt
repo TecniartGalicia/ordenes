@@ -56,6 +56,8 @@ class Motor(private val ctx: Context) {
         val tmp = File(ctx.filesDir, "modelo.tmp")
         tmp.outputStream().use { origen.copyTo(it, 1 shl 20) }
         check(tmp.renameTo(fichero)) { "No se pudo guardar el modelo" }
+        // La caché del motor lleva la fecha del modelo en el nombre: la del anterior ya no se usa y ocupa unos 270 MB.
+        ctx.cacheDir.listFiles { f -> f.name.startsWith("modelo.") }?.forEach { it.delete() }
     }
 
     /** Devuelve lo que el modelo propone; sin comprobar todavía contra la orden. */

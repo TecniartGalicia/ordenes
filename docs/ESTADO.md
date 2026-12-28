@@ -1,6 +1,6 @@
 # Estado real del proyecto
 
-Última revisión: 25 de diciembre de 2026, por la tarde.
+Última revisión: 28 de diciembre de 2026.
 
 Órdenes es un experimento que funciona a ratos. Aquí está lo que sabemos, separado entre lo que hemos medido y lo que no.
 
@@ -9,10 +9,10 @@
 | Qué | Resultado | Cómo se midió |
 |---|---|---|
 | El modelo pequeño elige bien la acción | 91 % de 5.555 órdenes en castellano e inglés | Examen propio, con órdenes que nunca se usan para entrenar |
-| Además acierta todos los datos (hora, contacto, texto) | 82 % en castellano, 84 % en inglés | El mismo examen |
+| Además acierta todos los datos (hora, contacto, texto) | 82 % en castellano, 85 % en inglés | El mismo examen |
 | El agente de pantalla termina la tarea | 20,5 de 60 tareas (34 %) | Tareas de AndroidWorld en un emulador |
 | Tiempo del agente | Unos 5 segundos por paso, y de 12 a 16 segundos para arrancar si lleva un rato sin usarse | Galaxy S25 Ultra |
-| Pruebas automáticas | 302. En una copia de este repositorio pasan 301 y una se salta, porque necesita el examen, que no se publica | Se ejecutan en cada cambio |
+| Pruebas automáticas | 304. En una copia de este repositorio pasan 303 y una se salta, porque necesita el examen, que no se publica | Se ejecutan en cada cambio |
 | Permisos de red | Ninguno | Se comprueba en cada cambio sobre la app ya compilada |
 
 ## Lo que falla o está a medias
@@ -25,6 +25,7 @@
 - **No hay versión para instalar.** Hay que compilarla.
 - **Solo castellano e inglés.**
 - **Lo último construido está sin ver en un teléfono**: apuntar lo que falla («No era esto») y compartirlo como paquete de mejora desde «Lo que he aprendido». Pasa las pruebas automáticas y se ha visto funcionar en un emulador.
+- **El modelo pequeño publicado (`v7`) tampoco se ha probado en un teléfono**, solo en un emulador. Qué gana y qué pierde frente al anterior: [MODELOS.md](MODELOS.md).
 - **Las órdenes directas son 45**; el catálogo del código tiene además cuatro entradas de control (cancelar, charlar, pasar al agente y datos del teléfono).
 - **El modelo publicado no es el mejor que tenemos para todo**: ver [MODELOS.md](MODELOS.md).
 - **La cadena de entrenamiento aún no es pública.** Está en la hoja de ruta.
